@@ -52,6 +52,7 @@ import { CompetitionScoreboardPage } from '@/pages/competitions/CompetitionScore
 import { CompetitionAnnouncementsPage } from '@/pages/competitions/CompetitionAnnouncementsPage';
 import { CompetitionDiscussionsPage } from '@/pages/competitions/CompetitionDiscussionsPage';
 import { NotFoundPage } from '@/pages/NotFoundPage';
+import { ApiDocsPage } from '@/pages/ApiDocsPage';
 import { AdminLayout } from '@/pages/admin/AdminLayout';
 import { AdminCategoriesPage } from '@/pages/admin/AdminCategoriesPage';
 import { AdminChallengesPage } from '@/pages/admin/AdminChallengesPage';
@@ -113,6 +114,7 @@ function AppRoutes() {
         <Route path="/scoreboard/realtime" element={<RealtimeScoreboardPage />} />
         <Route path="/stats" element={<StatsPage />} />
         <Route path="/search" element={<SearchPage />} />
+        <Route path="/api-docs" element={<ApiDocsPage />} />
         <Route path="/community" element={<CommunityLayout />}>
           <Route index element={<CommunityListPage />} />
           <Route path="new" element={<RequireAuth><CommunityNewPage /></RequireAuth>} />

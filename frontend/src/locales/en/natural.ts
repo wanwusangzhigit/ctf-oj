@@ -980,6 +980,12 @@ const natural = {
   '分值从低到高': 'Score: low to high',
   '难度从低到高': 'Difficulty: low to high',
   '难度从高到低': 'Difficulty: high to low',
+  'API 文档': 'API docs',
+  '此文档由后端路由表实时生成，始终与当前部署的接口一致。所有接口返回统一的 {{v0}} 响应体。': 'Generated live from the backend route table, so it always matches the deployed API. Every endpoint returns the same {{v0}} envelope.',
+  '条路径': 'paths',
+  '无法加载 API 文档。': 'Could not load the API docs.',
+  '路径参数': 'Path parameters',
+  '种响应': 'responses',
 } as const;
 
 export default natural;

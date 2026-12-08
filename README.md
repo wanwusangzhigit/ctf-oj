@@ -90,6 +90,8 @@ one `docker compose` file.
 ### Operations
 - Health endpoint, Prometheus metrics at `/metrics`, WebSocket stream at `/api/v1/realtime`.
 - Structured logging with a configurable level, Redis-backed rate limiting and caching.
+- `GET /api/v1/openapi.json` serves an OpenAPI 3 document generated from the live
+  Gin route table; `/api-docs` renders it locally with no external assets.
 
 ### Internationalization
 - Chinese / English UI with a header switch. The preference is stored in
@@ -439,7 +441,8 @@ name to confirm.
 Known gaps, stated plainly:
 
 - No frontend unit test framework.
-- No OpenAPI or generated contract documentation; the handlers are the specification.
+- The OpenAPI document describes methods, paths, path parameters and the shared
+  response envelope; request/response schemas beyond that stay in the handlers.
 - Runtime translation covers UI chrome only; site-authored content and built-in community copy defaults stay in the language they were written in.
 - `local` is the only storage driver; there is no S3-compatible backend.
 

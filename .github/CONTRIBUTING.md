@@ -88,7 +88,11 @@ implementation, and cross-service wiring happens in `cmd/server/main.go`.
 
 ## API conventions
 
-- Prefix `/api/v1`.
+- Prefix `/api/v1`. `GET /api/v1/openapi.json` is generated from Gin's live route
+  table and rendered locally at `/api-docs`; a newly mounted route appears
+  automatically, so there is no second list to keep in sync. It documents
+  methods, paths, path parameters and the shared envelope; detailed body shapes
+  still live in the handlers.
 - Envelope `{ "code": 0, "data": …, "message": "ok" }`; business errors carry
   `code != 0`. HTTP status stays semantic: `200/201/400/401/403/404/409/429/500`.
 - The message a client sees comes from `response.classify`, not from the error you

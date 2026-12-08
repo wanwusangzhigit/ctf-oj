@@ -74,6 +74,7 @@
 ### 运维
 - 健康检查、`/metrics` 暴露 Prometheus 指标、`/api/v1/realtime` WebSocket 推送。
 - 结构化日志可调级别，限流与缓存走 Redis。
+- `GET /api/v1/openapi.json` 返回从 Gin 路由表实时生成的 OpenAPI 3 文档；`/api-docs` 在本地渲染，无外部资源。
 
 ### 国际化
 - 中英双语界面，页头可切换；偏好写入 `localStorage`，未设置时跟随浏览器语言（中文环境用中文，其余用英文）。
@@ -391,7 +392,7 @@ make restore FILE=backups/ctfoj-20260101T120000Z.dump
 明确写出的缺口：
 
 - 没有前端单测框架。
-- 没有 OpenAPI 或契约文档，handler 就是规格。
+- OpenAPI 文档覆盖方法、路径、路径参数与统一响应体；更细的请求/响应 schema 仍以 handler 为准。
 - 运行时翻译仅覆盖界面文案；站点内容与社区文案内置默认值保持撰写时的语言。
 - 存储只有 `local` driver，没有 S3 兼容后端。
 
