@@ -15,6 +15,7 @@ type WriteupService struct {
 	chals        domain.ChallengeRepository
 	solves       domain.SolveRepository
 	competitions domain.CompetitionRepository
+	likes        domain.WriteupLikeRepository
 	access       *ChallengeAccessService
 }
 
@@ -28,12 +29,16 @@ func (s *WriteupService) SetCompetitionRepository(c domain.CompetitionRepository
 	s.competitions = c
 }
 
+func (s *WriteupService) SetLikeRepository(l domain.WriteupLikeRepository) { s.likes = l }
+
 type WriteupView struct {
 	ID          uint              `json:"id"`
 	ChallengeID uint              `json:"challengeId"`
 	Title       string            `json:"title"`
 	ContentMD   string            `json:"contentMd"`
 	IsPublished bool              `json:"isPublished"`
+	LikeCount   int               `json:"likeCount"`
+	Liked       bool              `json:"liked"`
 	Author      domain.PublicUser `json:"author"`
 	CreatedAt   time.Time         `json:"createdAt"`
 	UpdatedAt   time.Time         `json:"updatedAt"`
@@ -52,6 +57,7 @@ func toWriteupView(w *domain.Writeup) WriteupView {
 		Title:       w.Title,
 		ContentMD:   w.ContentMD,
 		IsPublished: w.IsPublished,
+		LikeCount:   w.LikeCount,
 		CreatedAt:   w.CreatedAt,
 		UpdatedAt:   w.UpdatedAt,
 	}
@@ -61,7 +67,7 @@ func toWriteupView(w *domain.Writeup) WriteupView {
 	return v
 }
 
-func (s *WriteupService) List(ctx context.Context, challengeID, viewerID uint, isAdmin bool, competitionID uint) ([]WriteupView, error) {
+func (s *WriteupService) List(ctx context.Context, challengeID, viewerID uint, isAdmin bool, competitionID uint, sort string) ([]WriteupView, error) {
 	c, err := s.chals.FindByID(ctx, challengeID)
 	if err != nil {
 		return nil, err
@@ -88,18 +94,72 @@ func (s *WriteupService) List(ctx context.Context, challengeID, viewerID uint, i
 			return []WriteupView{}, nil
 		}
 	}
-	ws, err := s.repos.ListByChallenge(ctx, challengeID, !isAdmin)
+	ws, err := s.repos.ListByChallenge(ctx, challengeID, !isAdmin, sort)
 	if err != nil {
 		return nil, err
+	}
+	ids := make([]uint, 0, len(ws))
+	for _, w := range ws {
+		ids = append(ids, w.ID)
+	}
+	liked := map[uint]bool{}
+	if s.likes != nil && viewerID > 0 {
+		liked, err = s.likes.HasLikedList(ctx, viewerID, ids)
+		if err != nil {
+			return nil, err
+		}
 	}
 	out := make([]WriteupView, 0, len(ws))
 	for _, w := range ws {
 		if !isAdmin && w.UserID != viewerID && !w.IsPublished {
 			continue
 		}
-		out = append(out, toWriteupView(w))
+		v := toWriteupView(w)
+		v.Liked = liked[w.ID]
+		out = append(out, v)
 	}
 	return out, nil
+}
+
+// ToggleLike follows the same visibility rules as reading the writeup: the
+// challenge must be viewable, the writeup published (unless author/admin), the
+// contest must not be live, and (for non-admins) the challenge solved. Without
+// these checks an id guessed from elsewhere could like a hidden writeup.
+func (s *WriteupService) ToggleLike(ctx context.Context, userID, writeupID uint, isAdmin bool) (bool, error) {
+	w, err := s.repos.FindByID(ctx, writeupID)
+	if err != nil {
+		return false, err
+	}
+	if !w.IsPublished && w.UserID != userID && !isAdmin {
+		return false, domain.ErrNotFound
+	}
+	c, err := s.chals.FindByID(ctx, w.ChallengeID)
+	if err != nil {
+		return false, err
+	}
+	if s.access != nil {
+		ok, err := s.access.CanView(ctx, c, userID, isAdmin)
+		if err != nil {
+			return false, err
+		}
+		if !ok {
+			return false, domain.ErrNotFound
+		}
+	} else if !c.IsPublished && !isAdmin {
+		return false, domain.ErrNotFound
+	}
+	if !isAdmin {
+		if err := s.blockedByCompetition(ctx, 0, w.ChallengeID); err != nil {
+			return false, err
+		}
+		if _, err := s.solves.FindByUserAndChallenge(ctx, userID, w.ChallengeID); err != nil {
+			return false, domain.ErrForbidden
+		}
+	}
+	if s.likes == nil {
+		return false, domain.ErrInvalidArgument
+	}
+	return s.likes.Toggle(ctx, userID, writeupID)
 }
 
 func (s *WriteupService) Create(ctx context.Context, userID, challengeID uint, in WriteupInput, isAdmin bool, competitionID uint) (*WriteupView, error) {

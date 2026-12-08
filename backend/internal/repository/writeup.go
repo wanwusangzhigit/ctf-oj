@@ -26,7 +26,21 @@ func (r *writeupRepo) FindByID(ctx context.Context, id uint) (*domain.Writeup, e
 	return &w, nil
 }
 
-func (r *writeupRepo) ListByChallenge(ctx context.Context, challengeID uint, publishedOnly bool) ([]*domain.Writeup, error) {
+// writeupOrder is the single source of truth for the sort whitelist. Unknown
+// (including empty) values fall back to newest first, so a client cannot inject
+// an arbitrary ORDER BY expression.
+func writeupOrder(sort string) string {
+	switch sort {
+	case "oldest":
+		return "created_at ASC"
+	case "hot":
+		return "like_count DESC, created_at DESC"
+	default:
+		return "created_at DESC"
+	}
+}
+
+func (r *writeupRepo) ListByChallenge(ctx context.Context, challengeID uint, publishedOnly bool, sort string) ([]*domain.Writeup, error) {
 	q := r.db.WithContext(ctx).
 		Preload("User").
 		Where("challenge_id = ?", challengeID)
@@ -34,7 +48,7 @@ func (r *writeupRepo) ListByChallenge(ctx context.Context, challengeID uint, pub
 		q = q.Where("is_published = ?", true)
 	}
 	var out []*domain.Writeup
-	if err := q.Order("created_at DESC").Find(&out).Error; err != nil {
+	if err := q.Order(writeupOrder(sort)).Find(&out).Error; err != nil {
 		return nil, err
 	}
 	return out, nil

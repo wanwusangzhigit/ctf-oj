@@ -181,7 +181,7 @@ type AnnouncementRepository interface {
 type WriteupRepository interface {
 	Create(ctx context.Context, w *Writeup) error
 	FindByID(ctx context.Context, id uint) (*Writeup, error)
-	ListByChallenge(ctx context.Context, challengeID uint, publishedOnly bool) ([]*Writeup, error)
+	ListByChallenge(ctx context.Context, challengeID uint, publishedOnly bool, sort string) ([]*Writeup, error)
 	ListByUser(ctx context.Context, userID uint) ([]*Writeup, error)
 	Update(ctx context.Context, w *Writeup) error
 	Delete(ctx context.Context, id uint) error
@@ -232,6 +232,13 @@ type CommunityAccessRepository interface {
 type DiscussionLikeRepository interface {
 	Toggle(ctx context.Context, userID, discussionID uint) (liked bool, err error)
 	HasLiked(ctx context.Context, userID, discussionID uint) (bool, error)
+	HasLikedList(ctx context.Context, userID uint, ids []uint) (map[uint]bool, error)
+}
+
+// WriteupLikeRepository follows the discussion-like pattern: Toggle is atomic
+// and keeps the writeups.like_count column in sync in the same transaction.
+type WriteupLikeRepository interface {
+	Toggle(ctx context.Context, userID, writeupID uint) (liked bool, err error)
 	HasLikedList(ctx context.Context, userID uint, ids []uint) (map[uint]bool, error)
 }
 

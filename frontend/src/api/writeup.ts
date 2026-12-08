@@ -4,10 +4,16 @@ import type { Writeup } from '@/types';
 export function listWriteups(
   challengeId: number,
   competitionId?: number,
+  sort?: 'newest' | 'oldest' | 'hot',
 ): Promise<Writeup[]> {
   return apiGet<Writeup[]>(`/challenges/${challengeId}/writeups`, {
     competition_id: competitionId,
+    sort,
   });
+}
+
+export function toggleWriteupLike(id: number): Promise<{ liked: boolean }> {
+  return apiPost<{ liked: boolean }>(`/writeups/${id}/like`);
 }
 
 export function createWriteup(

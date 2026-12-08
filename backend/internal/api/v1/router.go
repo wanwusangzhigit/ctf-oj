@@ -252,6 +252,7 @@ func Mount(parent *gin.RouterGroup, d *Deps) {
 
 	writeups := g.Group("/writeups")
 	writeups.Use(middleware.Auth(d.JWT), activeMw)
+	writeups.POST("/:id/like", writeupH.ToggleLike)
 	writeups.PATCH("/:id", writeupH.Update)
 	writeups.DELETE("/:id", writeupH.Delete)
 

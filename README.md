@@ -42,6 +42,7 @@ one `docker compose` file.
 - Challenge states: draft, published, hidden, archived. Hidden challenges are only
   reachable through a live competition that binds them.
 - Attachment uploads, per-challenge writeups with their own discussion threads.
+  Writeups support likes and can be sorted by newest, oldest or likes.
 - Solution podium and first-blood list per challenge.
 - JSON import and export of the challenge catalog: categories, challenges, flags,
   hints and attachment metadata.

@@ -27,7 +27,7 @@ func (h *WriteupHandler) List(c *gin.Context) {
 	}
 	uid, _ := getUID(c)
 	competitionID, _ := strconv.ParseUint(c.Query("competition_id"), 10, 64)
-	out, err := h.svc.List(c.Request.Context(), uint(id), uid, middleware.IsAdmin(c), uint(competitionID))
+	out, err := h.svc.List(c.Request.Context(), uint(id), uid, middleware.IsAdmin(c), uint(competitionID), c.Query("sort"))
 	if err != nil {
 		response.Err(c, err)
 		return
@@ -58,6 +58,25 @@ func (h *WriteupHandler) Create(c *gin.Context) {
 		return
 	}
 	response.Created(c, out)
+}
+
+func (h *WriteupHandler) ToggleLike(c *gin.Context) {
+	id, err := strconv.ParseUint(c.Param("id"), 10, 64)
+	if err != nil {
+		response.Err(c, domain.ErrInvalidArgument)
+		return
+	}
+	uid, ok := getUID(c)
+	if !ok {
+		response.Err(c, domain.ErrUnauthorized)
+		return
+	}
+	liked, err := h.svc.ToggleLike(c.Request.Context(), uid, uint(id), middleware.IsAdmin(c))
+	if err != nil {
+		response.Err(c, err)
+		return
+	}
+	response.OK(c, gin.H{"liked": liked})
 }
 
 func (h *WriteupHandler) Update(c *gin.Context) {
