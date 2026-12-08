@@ -61,6 +61,8 @@ one `docker compose` file.
   even without a `competition_id` query parameter.
 - Scoring modes: `fixed`, `three_blood` (110% / 105% / 102%) and `dynamic`.
 - Board freeze (`freeze_at`) with a frozen public board and a live board for organizers.
+- A post-contest review page compares each bound challenge's contest result with
+  the viewer's practice result, and links back to the challenge for practice mode.
 - Per-competition announcements, per-competition Q&A threads, per-competition solves
   separated from practice solves.
 - Score exclusion per registration (with reason and audit trail) and CSV export of

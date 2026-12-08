@@ -51,6 +51,7 @@ import { CompetitionChallengesPage } from '@/pages/competitions/CompetitionChall
 import { CompetitionScoreboardPage } from '@/pages/competitions/CompetitionScoreboardPage';
 import { CompetitionAnnouncementsPage } from '@/pages/competitions/CompetitionAnnouncementsPage';
 import { CompetitionDiscussionsPage } from '@/pages/competitions/CompetitionDiscussionsPage';
+import { CompetitionReviewPage } from '@/pages/competitions/CompetitionReviewPage';
 import { NotFoundPage } from '@/pages/NotFoundPage';
 import { AdminLayout } from '@/pages/admin/AdminLayout';
 import { AdminCategoriesPage } from '@/pages/admin/AdminCategoriesPage';
@@ -128,6 +129,7 @@ function AppRoutes() {
           <Route path="scoreboard" element={<CompetitionScoreboardPage />} />
           <Route path="announcements" element={<CompetitionAnnouncementsPage />} />
           <Route path="discussions" element={<CompetitionDiscussionsPage />} />
+          <Route path="review" element={<CompetitionReviewPage />} />
         </Route>
         <Route path="/teams" element={<RequireAuth><TeamsPage /></RequireAuth>} />
         <Route path="/teams/new" element={<RequireAuth><TeamNewPage /></RequireAuth>} />

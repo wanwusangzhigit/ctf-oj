@@ -20,11 +20,13 @@ import (
  * between freeze_at and end_at.
  */
 type CompetitionService struct {
-	repo          domain.CompetitionRepository
-	registrations domain.CompetitionRegistrationRepository
-	announcements domain.CompetitionAnnouncementRepository
-	settings      *SettingService
-	access        *ChallengeAccessService
+	repo              domain.CompetitionRepository
+	registrations     domain.CompetitionRegistrationRepository
+	announcements     domain.CompetitionAnnouncementRepository
+	settings          *SettingService
+	access            *ChallengeAccessService
+	solves            domain.SolveRepository
+	competitionSolves domain.CompetitionSolveRepository
 }
 
 func NewCompetitionService(repo domain.CompetitionRepository, settings *SettingService) *CompetitionService {
@@ -39,6 +41,11 @@ func (s *CompetitionService) SetRegistrationRepository(r domain.CompetitionRegis
 
 func (s *CompetitionService) SetAnnouncementRepository(r domain.CompetitionAnnouncementRepository) {
 	s.announcements = r
+}
+
+func (s *CompetitionService) SetSolveRepositories(solves domain.SolveRepository, competitionSolves domain.CompetitionSolveRepository) {
+	s.solves = solves
+	s.competitionSolves = competitionSolves
 }
 
 func (s *CompetitionService) List(ctx context.Context, page, pageSize int) ([]*domain.Competition, int64, error) {
@@ -362,6 +369,130 @@ func (s *CompetitionService) GetVisibleFor(ctx context.Context, id, viewerID uin
 	s.filterChallenges(ctx, c, viewerID, includeHidden)
 	s.decorate(ctx, c, viewerID)
 	return c, nil
+}
+
+// ReviewItem pairs a contest result with the same challenge's practice result.
+type ReviewItem struct {
+	ChallengeID         uint       `json:"challengeId"`
+	Title               string     `json:"title"`
+	CategoryName        string     `json:"categoryName,omitempty"`
+	Difficulty          int        `json:"difficulty"`
+	BaseScore           int        `json:"baseScore"`
+	CompetitionSolved   bool       `json:"competitionSolved"`
+	CompetitionScore    int        `json:"competitionScore"`
+	CompetitionSolvedAt *time.Time `json:"competitionSolvedAt,omitempty"`
+	PracticeSolved      bool       `json:"practiceSolved"`
+	PracticeScore       int        `json:"practiceScore"`
+	PracticeSolvedAt    *time.Time `json:"practiceSolvedAt,omitempty"`
+}
+
+type ReviewView struct {
+	CompetitionID         uint         `json:"competitionId"`
+	Ended                 bool         `json:"ended"`
+	Items                 []ReviewItem `json:"items"`
+	TotalCompetitionScore int          `json:"totalCompetitionScore"`
+	TotalPracticeScore    int          `json:"totalPracticeScore"`
+}
+
+// Review is the post-contest recap: the viewer's own contest score next to the
+// practice score for each bound challenge. It is deliberately personal — other
+// users' results stay on the scoreboard. Practice solving after the contest is
+// already supported by the normal submission path (no live contest context),
+// so this view only needs to expose the comparison and a link back to the task.
+func (s *CompetitionService) Review(ctx context.Context, id, viewerID uint, isAdmin bool) (*ReviewView, error) {
+	c, err := s.GetVisibleFor(ctx, id, viewerID, isAdmin)
+	if err != nil {
+		return nil, err
+	}
+	if c.EndAt == nil || time.Now().Before(*c.EndAt) {
+		return nil, fmt.Errorf("%w: competition has not ended", domain.ErrInvalidArgument)
+	}
+	if viewerID == 0 {
+		return nil, domain.ErrUnauthorized
+	}
+
+	ids := make([]uint, 0, len(c.Challenges))
+	for _, ch := range c.Challenges {
+		ids = append(ids, ch.ID)
+	}
+
+	contest := make(map[uint]*domain.CompetitionSolve)
+	if s.competitionSolves != nil {
+		rows, err := s.competitionSolves.ListByUserAndCompetition(ctx, id, viewerID)
+		if err != nil {
+			return nil, err
+		}
+		for _, row := range rows {
+			contest[row.ChallengeID] = row
+		}
+	}
+	practice := make(map[uint]*domain.Solve)
+	if s.solves != nil {
+		practice, err = s.solves.ListByUserAndChallenges(ctx, viewerID, ids)
+		if err != nil {
+			return nil, err
+		}
+	}
+
+	return &ReviewView{
+		CompetitionID:         id,
+		Ended:                 true,
+		Items:                 buildReviewItems(c, contest, practice),
+		TotalCompetitionScore: sumReviewScores(c, contest),
+		TotalPracticeScore:    sumPracticeScores(c, practice),
+	}, nil
+}
+
+// buildReviewItems is pure so the recap mapping can be tested without a
+// database: only challenges the viewer can see are present in c.Challenges,
+// and the score maps never leak into another competition.
+func buildReviewItems(c *domain.Competition, contest map[uint]*domain.CompetitionSolve, practice map[uint]*domain.Solve) []ReviewItem {
+	out := make([]ReviewItem, 0, len(c.Challenges))
+	for _, ch := range c.Challenges {
+		item := ReviewItem{
+			ChallengeID: ch.ID,
+			Title:       ch.Title,
+			Difficulty:  ch.Difficulty,
+			BaseScore:   ch.BaseScore,
+		}
+		if ch.Category != nil {
+			item.CategoryName = ch.Category.Name
+		}
+		if cs := contest[ch.ID]; cs != nil {
+			item.CompetitionSolved = true
+			item.CompetitionScore = cs.Score
+			t := cs.SolvedAt
+			item.CompetitionSolvedAt = &t
+		}
+		if ps := practice[ch.ID]; ps != nil {
+			item.PracticeSolved = true
+			item.PracticeScore = ps.Score
+			t := ps.SolvedAt
+			item.PracticeSolvedAt = &t
+		}
+		out = append(out, item)
+	}
+	return out
+}
+
+func sumReviewScores(c *domain.Competition, contest map[uint]*domain.CompetitionSolve) int {
+	total := 0
+	for _, ch := range c.Challenges {
+		if cs := contest[ch.ID]; cs != nil {
+			total += cs.Score
+		}
+	}
+	return total
+}
+
+func sumPracticeScores(c *domain.Competition, practice map[uint]*domain.Solve) int {
+	total := 0
+	for _, ch := range c.Challenges {
+		if ps := practice[ch.ID]; ps != nil {
+			total += ps.Score
+		}
+	}
+	return total
 }
 
 // ListVisibleFor mirrors ListVisible and filters each competition's bound

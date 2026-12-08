@@ -28,6 +28,7 @@ const TABS = [
   { to: 'scoreboard', label: i18n.t('赛事榜') },
   { to: 'announcements', label: i18n.t('公告') },
   { to: 'discussions', label: i18n.t('答疑') },
+  { to: 'review', label: i18n.t('复盘') },
 ];
 
 export function CompetitionLayout() {
@@ -115,7 +116,7 @@ export function CompetitionLayout() {
 
       <nav aria-label={i18n.t('赛事导航')} className="mt-6 border-b border-rule overflow-x-auto">
         <div className="flex min-w-max gap-5">
-          {TABS.map((tab) => (
+          {TABS.filter((tab) => tab.to !== 'review' || phase === 'ended').map((tab) => (
             <NavLink
               key={tab.label}
               to={tab.to}

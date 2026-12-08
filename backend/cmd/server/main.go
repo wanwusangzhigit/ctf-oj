@@ -149,6 +149,7 @@ func main() {
 	compSvc.SetAccessService(accessSvc)
 	compSvc.SetRegistrationRepository(compRegRepo)
 	compSvc.SetAnnouncementRepository(compAnnRepo)
+	compSvc.SetSolveRepositories(solveRepo, compSolveRepo)
 	serverSvc := service.NewServerService(gormDB, rdb, dockerOrch)
 
 	gin.SetMode(gin.ReleaseMode)

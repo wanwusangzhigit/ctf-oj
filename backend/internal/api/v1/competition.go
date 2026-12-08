@@ -237,6 +237,25 @@ func (h *CompetitionHandler) Scoreboard(c *gin.Context) {
 }
 
 // Export streams the scoreboard as CSV. Admin/competition-admin only.
+func (h *CompetitionHandler) Review(c *gin.Context) {
+	id, err := strconv.ParseUint(c.Param("id"), 10, 64)
+	if err != nil {
+		response.Err(c, domain.ErrInvalidArgument)
+		return
+	}
+	uid, ok := getUID(c)
+	if !ok {
+		response.Err(c, domain.ErrUnauthorized)
+		return
+	}
+	out, err := h.svc.Review(c.Request.Context(), uint(id), uid, middleware.IsAdmin(c))
+	if err != nil {
+		response.Err(c, err)
+		return
+	}
+	response.OK(c, out)
+}
+
 func (h *CompetitionHandler) Export(c *gin.Context) {
 	id, err := strconv.ParseUint(c.Param("id"), 10, 64)
 	if err != nil {

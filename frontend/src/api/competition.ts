@@ -4,6 +4,7 @@ import type {
   CompetitionAnnouncement,
   CompetitionInput,
   CompetitionRegistration,
+  CompetitionReview,
   Paginated,
   PublicUser,
   TeamScore,
@@ -27,6 +28,10 @@ export function listCompetitions(
 
 export function getCompetition(id: number, scope?: 'admin'): Promise<Competition> {
   return apiGet<Competition>(`/competitions/${id}`, { scope });
+}
+
+export function getCompetitionReview(id: number): Promise<CompetitionReview> {
+  return apiGet<CompetitionReview>(`/competitions/${id}/review`);
 }
 
 export function competitionScoreboard(

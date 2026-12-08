@@ -329,6 +329,7 @@ func Mount(parent *gin.RouterGroup, d *Deps) {
 		compAuth.POST("/register", compH.Register)
 		compAuth.DELETE("/register", compH.Unregister)
 		compAuth.GET("/registration", compH.RegistrationStatus)
+		compAuth.GET("/review", compH.Review)
 		compAuth.POST("/discussions", discH.CompetitionCreate)
 	}
 

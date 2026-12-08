@@ -980,6 +980,17 @@ const natural = {
   '分值从低到高': 'Score: low to high',
   '难度从低到高': 'Difficulty: low to high',
   '难度从高到低': 'Difficulty: high to low',
+  '复盘': 'Review',
+  '赛后复盘': 'Post-contest review',
+  '回顾本场赛事中你的解题记录，并把赛题转入练习模式重做。': 'Review your own solves from this contest and redo the challenges in practice mode.',
+  '无法加载复盘数据。': 'Could not load the review.',
+  '赛事总分': 'Contest score',
+  '练习总分': 'Practice score',
+  '本场赛事没有绑定赛题。': 'No challenges were bound to this contest.',
+  '赛事成绩': 'Contest result',
+  '练习成绩': 'Practice result',
+  '重做': 'Redo',
+  '去练习': 'Practice',
 } as const;
 
 export default natural;
