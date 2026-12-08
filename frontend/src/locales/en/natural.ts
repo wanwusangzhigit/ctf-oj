@@ -980,6 +980,10 @@ const natural = {
   '分值从低到高': 'Score: low to high',
   '难度从低到高': 'Difficulty: low to high',
   '难度从高到低': 'Difficulty: high to low',
+  '题解排序': 'Writeup sort',
+  '最多点赞': 'Most liked',
+  '点赞': 'Like',
+  '取消点赞': 'Unlike',
 } as const;
 
 export default natural;
