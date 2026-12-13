@@ -146,3 +146,86 @@ func TestRawScoreForMode(t *testing.T) {
 		})
 	}
 }
+
+func TestBuildReviewItems(t *testing.T) {
+	now := time.Date(2026, 11, 1, 12, 0, 0, 0, time.UTC)
+	cases := []struct {
+		name            string
+		challenges      []*domain.Challenge
+		contest         map[uint]*domain.CompetitionSolve
+		practice        map[uint]*domain.Solve
+		wantItems       int
+		wantContestSum  int
+		wantPracticeSum int
+		wantCompetition []bool
+		wantPractice    []bool
+	}{
+		{
+			name:       "no challenges",
+			challenges: nil,
+		},
+		{
+			name:            "no solves at all",
+			challenges:      []*domain.Challenge{{ID: 1, Title: "a"}, {ID: 2, Title: "b"}},
+			wantItems:       2,
+			wantCompetition: []bool{false, false},
+			wantPractice:    []bool{false, false},
+		},
+		{
+			name:       "both sides solved",
+			challenges: []*domain.Challenge{{ID: 1, Title: "a", BaseScore: 300}},
+			contest: map[uint]*domain.CompetitionSolve{
+				1: {ChallengeID: 1, Score: 330, SolvedAt: now},
+			},
+			practice: map[uint]*domain.Solve{
+				1: {ChallengeID: 1, Score: 280, SolvedAt: now},
+			},
+			wantItems: 1, wantContestSum: 330, wantPracticeSum: 280,
+			wantCompetition: []bool{true}, wantPractice: []bool{true},
+		},
+		{
+			name:       "unrelated solve ids are ignored",
+			challenges: []*domain.Challenge{{ID: 1, Title: "a"}},
+			contest: map[uint]*domain.CompetitionSolve{
+				99: {ChallengeID: 99, Score: 999},
+			},
+			practice: map[uint]*domain.Solve{
+				99: {ChallengeID: 99, Score: 999},
+			},
+			wantItems:       1,
+			wantCompetition: []bool{false}, wantPractice: []bool{false},
+		},
+		{
+			name:            "category is preserved when preloaded",
+			challenges:      []*domain.Challenge{{ID: 1, Title: "a", Category: &domain.Category{Name: "Web"}}},
+			wantItems:       1,
+			wantCompetition: []bool{false}, wantPractice: []bool{false},
+		},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			c := &domain.Competition{Challenges: tc.challenges}
+			items := buildReviewItems(c, tc.contest, tc.practice)
+			if len(items) != tc.wantItems {
+				t.Fatalf("items = %d, want %d", len(items), tc.wantItems)
+			}
+			for i, it := range items {
+				if it.CompetitionSolved != tc.wantCompetition[i] {
+					t.Errorf("item %d competitionSolved = %v, want %v", i, it.CompetitionSolved, tc.wantCompetition[i])
+				}
+				if it.PracticeSolved != tc.wantPractice[i] {
+					t.Errorf("item %d practiceSolved = %v, want %v", i, it.PracticeSolved, tc.wantPractice[i])
+				}
+			}
+			if got := sumReviewScores(c, tc.contest); got != tc.wantContestSum {
+				t.Errorf("contest sum = %d, want %d", got, tc.wantContestSum)
+			}
+			if got := sumPracticeScores(c, tc.practice); got != tc.wantPracticeSum {
+				t.Errorf("practice sum = %d, want %d", got, tc.wantPracticeSum)
+			}
+			if tc.name == "category is preserved when preloaded" && items[0].CategoryName != "Web" {
+				t.Errorf("category lost: %q", items[0].CategoryName)
+			}
+		})
+	}
+}

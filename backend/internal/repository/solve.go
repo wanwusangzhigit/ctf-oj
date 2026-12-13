@@ -80,6 +80,23 @@ func (r *solveRepo) ListByUser(ctx context.Context, userID uint) ([]*domain.Solv
 	return ss, nil
 }
 
+func (r *solveRepo) ListByUserAndChallenges(ctx context.Context, userID uint, challengeIDs []uint) (map[uint]*domain.Solve, error) {
+	out := make(map[uint]*domain.Solve, len(challengeIDs))
+	if userID == 0 || len(challengeIDs) == 0 {
+		return out, nil
+	}
+	var ss []*domain.Solve
+	if err := r.db.WithContext(ctx).
+		Where("user_id = ? AND challenge_id IN ?", userID, challengeIDs).
+		Find(&ss).Error; err != nil {
+		return nil, err
+	}
+	for _, s := range ss {
+		out[s.ChallengeID] = s
+	}
+	return out, nil
+}
+
 func (r *solveRepo) ListTop(ctx context.Context, limit int) ([]*domain.Solve, error) {
 	if limit <= 0 || limit > 50 {
 		limit = 10
