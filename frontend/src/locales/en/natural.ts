@@ -991,6 +991,10 @@ const natural = {
   '练习成绩': 'Practice result',
   '重做': 'Redo',
   '去练习': 'Practice',
+  '题解排序': 'Writeup sort',
+  '最多点赞': 'Most liked',
+  '点赞': 'Like',
+  '取消点赞': 'Unlike',
 } as const;
 
 export default natural;

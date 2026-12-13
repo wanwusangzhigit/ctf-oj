@@ -349,6 +349,8 @@ export interface Writeup {
   title: string;
   contentMd: string;
   isPublished: boolean;
+  likeCount: number;
+  liked: boolean;
   author: PublicUser;
   createdAt: string;
   updatedAt: string;
