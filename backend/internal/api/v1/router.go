@@ -258,6 +258,7 @@ func Mount(parent *gin.RouterGroup, d *Deps) {
 
 	writeups := g.Group("/writeups")
 	writeups.Use(middleware.Auth(d.JWT), activeMw)
+	writeups.POST("/:id/like", writeupH.ToggleLike)
 	writeups.PATCH("/:id", writeupH.Update)
 	writeups.DELETE("/:id", writeupH.Delete)
 
@@ -335,6 +336,7 @@ func Mount(parent *gin.RouterGroup, d *Deps) {
 		compAuth.POST("/register", compH.Register)
 		compAuth.DELETE("/register", compH.Unregister)
 		compAuth.GET("/registration", compH.RegistrationStatus)
+		compAuth.GET("/review", compH.Review)
 		compAuth.POST("/discussions", discH.CompetitionCreate)
 	}
 

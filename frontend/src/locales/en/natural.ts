@@ -986,6 +986,21 @@ const natural = {
   '无法加载 API 文档。': 'Could not load the API docs.',
   '路径参数': 'Path parameters',
   '种响应': 'responses',
+  '复盘': 'Review',
+  '赛后复盘': 'Post-contest review',
+  '回顾本场赛事中你的解题记录，并把赛题转入练习模式重做。': 'Review your own solves from this contest and redo the challenges in practice mode.',
+  '无法加载复盘数据。': 'Could not load the review.',
+  '赛事总分': 'Contest score',
+  '练习总分': 'Practice score',
+  '本场赛事没有绑定赛题。': 'No challenges were bound to this contest.',
+  '赛事成绩': 'Contest result',
+  '练习成绩': 'Practice result',
+  '重做': 'Redo',
+  '去练习': 'Practice',
+  '题解排序': 'Writeup sort',
+  '最多点赞': 'Most liked',
+  '点赞': 'Like',
+  '取消点赞': 'Unlike',
 } as const;
 
 export default natural;

@@ -134,6 +134,9 @@ type SolveRepository interface {
 	CountByChallenge(ctx context.Context, challengeID uint) (int64, error)
 	ListByChallenge(ctx context.Context, challengeID uint, page, pageSize int) ([]*Solve, int64, error)
 	ListByUser(ctx context.Context, userID uint) ([]*Solve, error)
+	// ListByUserAndChallenges returns only solves of the given challenges,
+	// keyed by challenge id. Used by the post-contest review view.
+	ListByUserAndChallenges(ctx context.Context, userID uint, challengeIDs []uint) (map[uint]*Solve, error)
 	ListTop(ctx context.Context, limit int) ([]*Solve, error)
 	ListScoreboard(ctx context.Context, page, pageSize int) ([]*User, int64, error)
 	ListScoreboardAt(ctx context.Context, cutoff time.Time, page, pageSize int) ([]*User, int64, error)
@@ -144,6 +147,7 @@ type CompetitionSolveRepository interface {
 	Create(ctx context.Context, s *CompetitionSolve) error
 	FindByUserAndChallenge(ctx context.Context, competitionID, userID, challengeID uint) (*CompetitionSolve, error)
 	CountByCompetitionChallenge(ctx context.Context, competitionID, challengeID uint) (int64, error)
+	ListByUserAndCompetition(ctx context.Context, competitionID, userID uint) ([]*CompetitionSolve, error)
 }
 
 type InstanceRepository interface {
@@ -181,7 +185,7 @@ type AnnouncementRepository interface {
 type WriteupRepository interface {
 	Create(ctx context.Context, w *Writeup) error
 	FindByID(ctx context.Context, id uint) (*Writeup, error)
-	ListByChallenge(ctx context.Context, challengeID uint, publishedOnly bool) ([]*Writeup, error)
+	ListByChallenge(ctx context.Context, challengeID uint, publishedOnly bool, sort string) ([]*Writeup, error)
 	ListByUser(ctx context.Context, userID uint) ([]*Writeup, error)
 	Update(ctx context.Context, w *Writeup) error
 	Delete(ctx context.Context, id uint) error
@@ -232,6 +236,13 @@ type CommunityAccessRepository interface {
 type DiscussionLikeRepository interface {
 	Toggle(ctx context.Context, userID, discussionID uint) (liked bool, err error)
 	HasLiked(ctx context.Context, userID, discussionID uint) (bool, error)
+	HasLikedList(ctx context.Context, userID uint, ids []uint) (map[uint]bool, error)
+}
+
+// WriteupLikeRepository follows the discussion-like pattern: Toggle is atomic
+// and keeps the writeups.like_count column in sync in the same transaction.
+type WriteupLikeRepository interface {
+	Toggle(ctx context.Context, userID, writeupID uint) (liked bool, err error)
 	HasLikedList(ctx context.Context, userID uint, ids []uint) (map[uint]bool, error)
 }
 

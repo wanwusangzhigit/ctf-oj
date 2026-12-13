@@ -78,6 +78,7 @@ func main() {
 	likeRepo := repository.NewDiscussionLikeRepository(gormDB)
 	notifRepo := repository.NewNotificationRepository(gormDB)
 	writeupRepo := repository.NewWriteupRepository(gormDB)
+	writeupLikeRepo := repository.NewWriteupLikeRepository(gormDB)
 	teamRepo := repository.NewTeamRepository(gormDB)
 	settingRepo := repository.NewSettingRepository(gormDB)
 	auditRepo := repository.NewAuditLogRepository(gormDB)
@@ -139,6 +140,7 @@ func main() {
 	writeupSvc := service.NewWriteupService(writeupRepo, chalRepo, solveRepo)
 	writeupSvc.SetAccessService(accessSvc)
 	writeupSvc.SetCompetitionRepository(compRepo)
+	writeupSvc.SetLikeRepository(writeupLikeRepo)
 	broadcastSvc := service.NewBroadcastService(gormDB, mailerInst)
 	searchRepo := repository.NewSearchRepository(gormDB)
 	searchSvc := service.NewSearchService(searchRepo)
@@ -149,6 +151,7 @@ func main() {
 	compSvc.SetAccessService(accessSvc)
 	compSvc.SetRegistrationRepository(compRegRepo)
 	compSvc.SetAnnouncementRepository(compAnnRepo)
+	compSvc.SetSolveRepositories(solveRepo, compSolveRepo)
 	serverSvc := service.NewServerService(gormDB, rdb, dockerOrch)
 
 	gin.SetMode(gin.ReleaseMode)

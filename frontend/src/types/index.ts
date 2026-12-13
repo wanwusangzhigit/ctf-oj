@@ -349,6 +349,8 @@ export interface Writeup {
   title: string;
   contentMd: string;
   isPublished: boolean;
+  likeCount: number;
+  liked: boolean;
   author: PublicUser;
   createdAt: string;
   updatedAt: string;
@@ -507,6 +509,28 @@ export interface Competition {
   >[];
   createdAt: string;
   updatedAt: string;
+}
+
+export interface CompetitionReviewItem {
+  challengeId: number;
+  title: string;
+  categoryName?: string;
+  difficulty: number;
+  baseScore: number;
+  competitionSolved: boolean;
+  competitionScore: number;
+  competitionSolvedAt?: string;
+  practiceSolved: boolean;
+  practiceScore: number;
+  practiceSolvedAt?: string;
+}
+
+export interface CompetitionReview {
+  competitionId: number;
+  ended: boolean;
+  items: CompetitionReviewItem[];
+  totalCompetitionScore: number;
+  totalPracticeScore: number;
 }
 
 export interface CompetitionInput {
