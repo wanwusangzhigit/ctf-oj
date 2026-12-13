@@ -18,7 +18,13 @@ func NewInstanceRepository(db *gorm.DB) domain.InstanceRepository {
 }
 
 func (r *instanceRepo) Create(ctx context.Context, i *domain.Instance) error {
-	return mapErr(r.db.WithContext(ctx).Create(i).Error)
+	q := r.db.WithContext(ctx)
+	// team_id has a foreign key to teams(id). A zero TeamID means "no team"
+	// and must be stored as NULL; inserting 0 violates the constraint.
+	if i.TeamID == 0 {
+		q = q.Omit("team_id")
+	}
+	return mapErr(q.Create(i).Error)
 }
 
 func (r *instanceRepo) FindByID(ctx context.Context, id uint) (*domain.Instance, error) {
