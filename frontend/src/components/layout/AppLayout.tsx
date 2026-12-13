@@ -152,7 +152,9 @@ export function AppLayout() {
       <footer className="border-t border-rule">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between gap-4 text-2xs text-ink-3 font-mono">
           <span>{i18n.t('{{v0}} — 面向 CTF 练习的在线评测平台', { v0: siteName })}</span>
-          <span className="hidden sm:inline">capture · submit · repeat</span>
+          <Link to="/api-docs" className="hover:text-ink hover:no-underline">
+            {i18n.t('API 文档')}
+          </Link>
         </div>
       </footer>
     </div>

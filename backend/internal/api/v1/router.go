@@ -10,6 +10,7 @@ import (
 	"github.com/ctf-oj/backend/internal/api/middleware"
 	"github.com/ctf-oj/backend/internal/domain"
 	"github.com/ctf-oj/backend/internal/infrastructure/realtime"
+	"github.com/ctf-oj/backend/internal/pkg/response"
 	"github.com/ctf-oj/backend/internal/service"
 )
 
@@ -60,6 +61,11 @@ func Register(r *gin.Engine, d *Deps) {
 
 	r.GET("/health", Health)
 	r.GET("/api/v1/health", Health)
+	// Generated from the live route table, so the contract always matches the
+	// handlers that are actually mounted.
+	r.GET("/api/v1/openapi.json", func(c *gin.Context) {
+		response.OK(c, BuildOpenAPI(r.Routes()))
+	})
 	if d.Metrics != nil {
 		r.GET("/metrics", d.Metrics)
 	}
