@@ -129,7 +129,13 @@ func (r *instanceRepo) ListActive(ctx context.Context) ([]*domain.Instance, erro
 }
 
 func (r *instanceRepo) Update(ctx context.Context, i *domain.Instance) error {
-	return mapErr(r.db.WithContext(ctx).Save(i).Error)
+	q := r.db.WithContext(ctx)
+	// Same foreign-key rule as Create: a personal instance has no team, so the
+	// zero TeamID read back from a NULL column must not be written as 0.
+	if i.TeamID == 0 {
+		q = q.Omit("team_id")
+	}
+	return mapErr(q.Save(i).Error)
 }
 
 func (r *instanceRepo) UpdateStatus(ctx context.Context, id uint, status domain.InstanceStatus, errMsg string) error {
