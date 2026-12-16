@@ -157,7 +157,9 @@ func (r *instanceRepo) CountActiveByUser(ctx context.Context, userID uint) (int6
 	var count int64
 	if err := r.db.WithContext(ctx).
 		Model(&domain.Instance{}).
-		Where("user_id = ? AND status = ?", userID, domain.InstanceRunning).
+		// An expired row can linger if the reaper has not run yet; it must not
+		// consume the user's slot. This mirrors FindActiveByUserAndChallenge.
+		Where("user_id = ? AND status = ? AND expires_at > ?", userID, domain.InstanceRunning, time.Now()).
 		Count(&count).Error; err != nil {
 		return 0, err
 	}
