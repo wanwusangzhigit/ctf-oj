@@ -22,7 +22,7 @@ import (
 
 var (
 	ErrNotDynamic         = errors.New("challenge is not dynamic")
-	ErrInstanceLimit      = errors.New("instance limit reached for this user")
+	ErrInstanceLimit      = fmt.Errorf("%w: instance limit reached for this user", domain.ErrConflict)
 	ErrNoImageConfigured  = errors.New("challenge has no image configured")
 	ErrNoPortConfigured   = errors.New("challenge has no internal port configured")
 	ErrInstanceNotFound   = errors.New("instance not found")

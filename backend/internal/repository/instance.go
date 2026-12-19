@@ -18,7 +18,13 @@ func NewInstanceRepository(db *gorm.DB) domain.InstanceRepository {
 }
 
 func (r *instanceRepo) Create(ctx context.Context, i *domain.Instance) error {
-	return mapErr(r.db.WithContext(ctx).Create(i).Error)
+	q := r.db.WithContext(ctx)
+	// team_id has a foreign key to teams(id). A zero TeamID means "no team"
+	// and must be stored as NULL; inserting 0 violates the constraint.
+	if i.TeamID == 0 {
+		q = q.Omit("team_id")
+	}
+	return mapErr(q.Create(i).Error)
 }
 
 func (r *instanceRepo) FindByID(ctx context.Context, id uint) (*domain.Instance, error) {
@@ -123,7 +129,13 @@ func (r *instanceRepo) ListActive(ctx context.Context) ([]*domain.Instance, erro
 }
 
 func (r *instanceRepo) Update(ctx context.Context, i *domain.Instance) error {
-	return mapErr(r.db.WithContext(ctx).Save(i).Error)
+	q := r.db.WithContext(ctx)
+	// Same foreign-key rule as Create: a personal instance has no team, so the
+	// zero TeamID read back from a NULL column must not be written as 0.
+	if i.TeamID == 0 {
+		q = q.Omit("team_id")
+	}
+	return mapErr(q.Save(i).Error)
 }
 
 func (r *instanceRepo) UpdateStatus(ctx context.Context, id uint, status domain.InstanceStatus, errMsg string) error {
@@ -145,7 +157,9 @@ func (r *instanceRepo) CountActiveByUser(ctx context.Context, userID uint) (int6
 	var count int64
 	if err := r.db.WithContext(ctx).
 		Model(&domain.Instance{}).
-		Where("user_id = ? AND status = ?", userID, domain.InstanceRunning).
+		// An expired row can linger if the reaper has not run yet; it must not
+		// consume the user's slot. This mirrors FindActiveByUserAndChallenge.
+		Where("user_id = ? AND status = ? AND expires_at > ?", userID, domain.InstanceRunning, time.Now()).
 		Count(&count).Error; err != nil {
 		return 0, err
 	}
